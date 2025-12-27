@@ -40,7 +40,12 @@ const loadUsers = async () => {
 
 const renderUsers = (list) => {
   usersContainer.innerHTML = "";
-  statusText.textContent = `Showing ${list.length} of 10 users`;
+
+  if (list.length === 0) {
+    statusText.textContent = "No users have been found";
+  } else {
+    statusText.textContent = `Showing ${list.length} of 10 users`;
+  }
 
   list.forEach((user) => {
     const card = document.createElement("div");
@@ -101,12 +106,15 @@ const renderPosts = async (userId) => {
 
   const postsContainer = document.querySelector("#posts");
 
-  posts.slice(0, 3).forEach((post) => {
-    const p = document.createElement("p");
-    p.textContent = post.title;
-    postsContainer.appendChild(p);
-    g;
-  });
+  const firstPosts = posts.slice(0, 3);
+
+  postsContainer.innerHTML = `
+  <h3>Recent posts</h3>
+  <ul>
+    ${firstPosts
+      .map((post) => `<li><strong>${post.title}</strong><br>${post.body}</li>`)
+      .join("")}
+  </ul>`;
 };
 
 searchInput.addEventListener("input", filterUsers);
