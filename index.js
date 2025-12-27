@@ -2,6 +2,9 @@ const usersContainer = document.querySelector("#usersContainer");
 const searchInput = document.querySelector("#searchInput");
 const citySelect = document.querySelector("#citySelect");
 const statusText = document.querySelector("#status");
+const modal = document.querySelector("#modal");
+const modalBody = document.querySelector("#modalBody");
+const closeModalBtn = document.querySelector("#closeModal");
 
 let users = [];
 const API_URL = "https://jsonplaceholder.typicode.com/users";
@@ -19,17 +22,20 @@ const cities = [
   "Lebsackbury",
 ];
 
-cities.forEach((city) => {
-  const option = document.createElement("option");
-  option.value = city;
-  option.textContent = city;
-  citySelect.appendChild(option);
-});
+const populateCities = () => {
+  cities.forEach((city) => {
+    const option = document.createElement("option");
+    option.value = city;
+    option.textContent = city;
+    citySelect.appendChild(option);
+  });
+};
 
 const loadUsers = async () => {
   const response = await fetch(API_URL);
   users = await response.json();
   renderUsers(users);
+  populateCities();
 };
 
 const renderUsers = (list) => {
@@ -44,6 +50,7 @@ const renderUsers = (list) => {
       <h3>${user.name}</h3>
       <p>${user.address.city}</p>
     `;
+    card.addEventListener("click", () => openModal(user));
     usersContainer.appendChild(card);
   });
 };
@@ -60,6 +67,46 @@ const filterUsers = () => {
   });
 
   renderUsers(filtered);
+};
+
+const openModal = (user) => {
+  modal.classList.remove("hidden");
+  renderModalContent(user);
+};
+
+const closeModal = () => {
+  modal.classList.add("hidden");
+  modalBody.innerHTML = "";
+};
+
+closeModalBtn.addEventListener("click", closeModal);
+
+const renderModalContent = (user) => {
+  modalBody.innerHTML = `
+    <h2>${user.name}</h2>
+    <p><strong>Email:</strong> ${user.email}</p>
+    <p><strong>City:</strong> ${user.address.city}</p>
+    <h3>Posts</h3>
+    <div id="posts"></div>
+  `;
+
+  renderPosts(user.id);
+};
+
+const renderPosts = async (userId) => {
+  const response = await fetch(
+    `https://jsonplaceholder.typicode.com/posts?userId=${userId}`
+  );
+  const posts = await response.json();
+
+  const postsContainer = document.querySelector("#posts");
+
+  posts.slice(0, 3).forEach((post) => {
+    const p = document.createElement("p");
+    p.textContent = post.title;
+    postsContainer.appendChild(p);
+    g;
+  });
 };
 
 searchInput.addEventListener("input", filterUsers);
